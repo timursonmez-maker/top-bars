@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bars ranked by Tim &amp; Aliza</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f4f1e9; --ink:#1d1b16; --ink-soft:#56524a; --ink-faint:#8d887d;
+    --line:rgba(29,27,22,.16); --accent:#9c3b2e;
+    --mono:'IBM Plex Mono',monospace; --sans:'IBM Plex Sans',sans-serif; --serif:'IBM Plex Serif',serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--sans);background:var(--paper);color:var(--ink);font-size:13px;}
+  .frame{max-width:1280px;margin:0 auto;padding:18px 16px 60px;}
+
+  /* masthead — compact */
+  header{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;border-bottom:1.5px solid var(--ink);padding-bottom:8px;margin-bottom:0;}
+  h1{font-family:var(--serif);font-weight:500;font-size:24px;letter-spacing:-.01em;}
+  h1 em{font-style:italic;color:var(--accent);}
+  .meta{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);text-align:right;}
+  .meta .doc{color:var(--accent);}
+
+  /* controls — single thin row */
+  .controls{display:flex;gap:0;align-items:stretch;border:1px solid var(--ink);border-top:none;font-family:var(--mono);}
+  .ctrl{display:flex;align-items:center;gap:7px;padding:5px 11px;border-right:1px solid var(--line);}
+  .ctrl:last-child{border-right:none;}
+  .ctrl label{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint);}
+  .ctrl input,.ctrl select{font-family:var(--mono);font-size:12px;color:var(--ink);background:transparent;border:none;outline:none;}
+  .ctrl.search{flex:1;min-width:130px;}
+  .ctrl.search input{width:100%;}
+  .ctrl select{cursor:pointer;}
+  .rc{margin-left:auto;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint);padding:5px 11px;display:flex;align-items:center;}
+
+  /* table — dense */
+  .wrap{overflow-x:auto;border:1px solid var(--ink);border-top:none;}
+  table{border-collapse:collapse;width:100%;min-width:880px;font-family:var(--mono);font-size:11.5px;}
+  thead th{
+    background:var(--ink);color:var(--paper);font-weight:500;font-size:9px;letter-spacing:.07em;text-transform:uppercase;
+    padding:6px 6px;text-align:center;position:sticky;top:0;white-space:nowrap;cursor:pointer;user-select:none;z-index:3;
+  }
+  thead th.lft{text-align:left;}
+  thead th:hover{background:#2c2920;}
+  thead th .arr{font-size:7px;margin-left:1px;opacity:.35;}
+  thead th.sorted{color:#e7b04a;}
+  thead th.sorted .arr{opacity:1;}
+  thead th.grp{border-left:1px solid rgba(244,241,233,.28);}
+  tbody td{padding:3px 6px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap;line-height:1.25;}
+  tbody td.lft{text-align:left;}
+  tbody tr:hover td{background:rgba(231,176,74,.12)!important;}
+  td.idx{color:var(--ink-faint);width:26px;}
+  td.name{font-family:var(--serif);font-size:13px;font-weight:500;}
+  td.name a{color:inherit;text-decoration:none;border-bottom:1px solid transparent;transition:.12s;}
+  td.name a:hover{color:var(--accent);border-bottom-color:var(--accent);}
+  td.name a .ext{font-family:var(--mono);font-size:8px;color:var(--ink-faint);vertical-align:super;margin-left:3px;opacity:0;transition:.12s;}
+  td.name a:hover .ext{opacity:1;color:var(--accent);}
+  td.loc{color:var(--ink-soft);}
+  td.vis{color:var(--ink-faint);font-size:10.5px;}
+  td.w50{color:var(--ink-soft);}
+  td.w50.empty{color:rgba(29,27,22,.16);}
+  td.w50.grp{border-left:1px solid var(--line);}
+  td.sc.grp{border-left:1px solid var(--line);}
+  td.tot{font-weight:600;}
+  tbody tr:nth-child(even) td{background:rgba(29,27,22,.022);}
+
+  footer{margin-top:10px;font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+  @media(max-width:560px){h1{font-size:19px;} .meta{font-size:8.5px;}}
+</style>
+</head>
+<body>
+<div class="frame">
+  <header>
+    <h1>Bars ranked by <em>Tim &amp; Aliza</em></h1>
+    <div class="meta"><div>Released 01 Jun 2026</div></div>
+  </header>
+
+  <div class="controls">
+    <div class="ctrl search"><label>Find</label><input id="search" type="text" placeholder="bar / city / country" autocomplete="off"></div>
+    <div class="ctrl"><label>Country</label><select id="country"></select></div>
+    <div class="rc" id="rc"></div>
+  </div>
+
+  <div class="wrap">
+    <table>
+      <thead><tr id="thead"></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+
+  <footer>
+    <span>Ratings 1.0–5.0 per axis · Total max 25.0 · Columns '22–'25 = World's 50 Best</span>
+    <span>Click any header to sort</span>
+  </footer>
+</div>
+
+<script>
+const DATA=[
+  {rank:1,name:"Line",r:[31,12,6,8],country:"Greece",city:"Athens",visited:"Jul 2025",drinks:5,look:5,vibe:4.5,seating:5,service:5,total:29.5},
+  {rank:2,name:"Bar Benfiddich",r:[48,37,25,18],country:"Japan",city:"Tokyo",visited:"Oct 2023",drinks:5,look:4.5,vibe:4,seating:5,service:5,total:28.5},
+  {rank:3,name:"Selva",r:[null,null,null,null],country:"Mexico",city:"Oaxaca",visited:"Dec 2024",drinks:5,look:4.5,vibe:4,seating:4.5,service:4.5,total:27.5},
+  {rank:4,name:"Café La Trova",r:[21,24,66,82],country:"US",city:"Miami",visited:"Jan 2022",drinks:4,look:4.5,vibe:5,seating:4.5,service:5,total:27},
+  {rank:5,name:"Bar Us",r:[null,null,34,15],country:"Thailand",city:"Bangkok",visited:"Jan 2026",drinks:4.5,look:4.5,vibe:4,seating:4,service:5,total:26.5},
+  {rank:6,name:"Hanky Panky",r:[13,22,93,null],country:"Mexico",city:"Mexico City",visited:"Dec 2024",drinks:4.5,look:4,vibe:4,seating:4.5,service:4.5,total:26},
+  {rank:7,name:"Nutmeg & Clove",r:[null,null,28,50],country:"Singapore",city:"Singapore",visited:"Oct 2023",drinks:4.5,look:4,vibe:4,seating:4.5,service:4.5,total:26},
+  {rank:8,name:"Red Frog",r:[40,null,94,null],country:"Portugal",city:"Lisbon",visited:"Jun 2025",drinks:4.5,look:4,vibe:3.5,seating:4.5,service:5,total:26},
+  {rank:9,name:"Surf",r:[null,null,null,null],country:"Italy",city:"Imperia",visited:"Sep 2022",drinks:4.5,look:4.5,vibe:3.5,seating:4.5,service:4.5,total:26},
+  {rank:10,name:"G.O.D – Genius On Drugs",r:[null,null,null,null],country:"Thailand",city:"Bangkok",visited:"Jan 2026",drinks:4,look:5,vibe:4.5,seating:3.5,service:5,total:26},
+  {rank:11,name:"Scarfes Bar",r:[null,41,null,31],country:"UK",city:"London",visited:"Dec 2025",drinks:4.5,look:4.5,vibe:3.5,seating:4.5,service:3.5,total:25},
+  {rank:12,name:"Bar Kelpie",r:[null,null,null,null],country:"Japan",city:"Kamakura",visited:"Oct 2023",drinks:4.5,look:4,vibe:3,seating:5,service:4,total:25},
+  {rank:13,name:"Baltra Bar",r:[32,45,83,78],country:"Mexico",city:"Mexico City",visited:"Dec 2024",drinks:4.5,look:4,vibe:4,seating:4,service:4,total:25},
+  {rank:14,name:"Sips",r:[3,1,3,3],country:"Spain",city:"Barcelona",visited:"Apr 2024",drinks:4.5,look:4,vibe:4,seating:3.5,service:4.5,total:25},
+  {rank:15,name:"The SG Club",r:[null,36,54,65],country:"Japan",city:"Tokyo",visited:"Oct 2023",drinks:4.5,look:3.5,vibe:4,seating:4,service:4,total:24.5},
+  {rank:16,name:"Dr. Stravinsky",r:[null,null,null,81],country:"Spain",city:"Barcelona",visited:"Aug 2024",drinks:4.5,look:4.5,vibe:4,seating:3.5,service:3.5,total:24.5},
+  {rank:17,name:"Atlas",r:[null,48,32,null],country:"Singapore",city:"Singapore",visited:"Oct 2023",drinks:4,look:5,vibe:4,seating:4,service:3.5,total:24.5},
+  {rank:18,name:"Paradiso",r:[1,4,10,4],country:"Spain",city:"Barcelona",visited:"Apr 2024",drinks:4,look:4.5,vibe:4,seating:4,service:4,total:24.5},
+  {rank:19,name:"The Clumsies",r:[19,47,60,null],country:"Greece",city:"Athens",visited:"Jul 2025",drinks:4,look:4,vibe:4,seating:4.5,service:4,total:24.5},
+  {rank:20,name:"Rayo",r:[null,72,87,null],country:"Mexico",city:"Mexico City",visited:"Dec 2024",drinks:4.5,look:3.5,vibe:3.5,seating:4,service:4,total:24},
+  {rank:21,name:"Drink Kong",r:[16,21,null,40],country:"Italy",city:"Rome",visited:"Oct 2024",drinks:4,look:4,vibe:4,seating:3.5,service:4.5,total:24},
+  {rank:22,name:"Bees Knees",r:[null,null,null,null],country:"Japan",city:"Nara",visited:"Oct 2023",drinks:4,look:4,vibe:4,seating:4,service:4,total:24},
+  {rank:23,name:"Alambique",r:[null,null,null,null],country:"Colombia",city:"Medellín",visited:"Jan 2022",drinks:4,look:4.5,vibe:3.5,seating:4,service:3.5,total:23.5},
+  {rank:24,name:"Opium",r:[null,null,null,92],country:"Thailand",city:"Bangkok",visited:"Jan 2026",drinks:4,look:3.5,vibe:3.5,seating:4.5,service:4,total:23.5},
+  {rank:25,name:"Jigger & Pony",r:[12,14,5,9],country:"Singapore",city:"Singapore",visited:"Jan 2026",drinks:4.5,look:3,vibe:3,seating:4,service:4.5,total:23.5},
+  {rank:26,name:"Wax On",r:[null,29,73,57],country:"Germany",city:"Berlin",visited:"Mar 2025",drinks:4,look:3.5,vibe:3.5,seating:3.5,service:4.5,total:23},
+  {rank:27,name:"A Bar With Shapes For A Name",r:[37,35,61,null],country:"UK",city:"London",visited:"May 2026",drinks:4.5,look:3,vibe:4,seating:3,service:4,total:23},
+  {rank:28,name:"Bird",r:[null,null,77,66],country:"Denmark",city:"Copenhagen",visited:"Dec 2025",drinks:4.5,look:3.5,vibe:4,seating:3,service:3,total:22.5},
+  {rank:29,name:"Panorama Bar",r:[null,null,null,null],country:"Germany",city:"Berlin",visited:"Feb 2025",drinks:3,look:4.5,vibe:5,seating:4,service:3,total:22.5},
+  {rank:30,name:"Handshake Speakeasy",r:[11,3,1,2],country:"Mexico",city:"Mexico City",visited:"Dec 2024",drinks:4,look:3.5,vibe:4,seating:3.5,service:3.5,total:22.5},
+  {rank:31,name:"Double Chicken Please",r:[6,2,14,41],country:"US",city:"New York",visited:"Nov 2024",drinks:4,look:4,vibe:3.5,seating:3.5,service:3.5,total:22.5},
+  {rank:32,name:"THUUB Bar",r:[null,null,null,null],country:"Thailand",city:"Chiang Mai",visited:"Jan 2026",drinks:4,look:3.5,vibe:3,seating:3.5,service:4,total:22},
+  {rank:33,name:"Licorería Limantour",r:[4,7,null,52],country:"Mexico",city:"Mexico City",visited:"Dec 2024",drinks:4,look:3.5,vibe:4.5,seating:3,service:3,total:22},
+  {rank:34,name:"Ruby",r:[null,null,null,null],country:"Denmark",city:"Copenhagen",visited:"Dec 2025",drinks:3.5,look:3.5,vibe:3.5,seating:4,service:3.5,total:21.5},
+  {rank:35,name:"Barro Negro",r:[null,null,68,62],country:"Greece",city:"Athens",visited:"Jul 2025",drinks:4,look:3,vibe:4,seating:3,service:3.5,total:21.5},
+  {rank:36,name:"Baba au Rum",r:[20,25,17,27],country:"Greece",city:"Athens",visited:"Jul 2025",drinks:3.5,look:3.5,vibe:3.5,seating:3.5,service:3.5,total:21},
+  {rank:37,name:"Brujas",r:[null,null,null,null],country:"Mexico",city:"Mexico City",visited:"Dec 2024",drinks:4,look:3,vibe:3,seating:3.5,service:3.5,total:21},
+  {rank:38,name:"L'Antiquario",r:[46,44,78,63],country:"Italy",city:"Naples",visited:"Oct 2024",drinks:3.5,look:3.5,vibe:3.5,seating:4,service:3,total:21},
+  {rank:39,name:"Salut! Classic Bar",r:[null,null,null,null],country:"Germany",city:"Berlin",visited:"Sep 2024",drinks:4,look:3,vibe:3,seating:3,service:3,total:20},
+  {rank:40,name:"Two Schmucks",r:[7,null,null,null],country:"Spain",city:"Barcelona",visited:"Apr 2024",drinks:4,look:3,vibe:3,seating:3,service:3,total:20},
+  {rank:41,name:"Velvet",r:[null,null,null,null],country:"Germany",city:"Berlin",visited:"Mar 2025",drinks:3.5,look:3,vibe:3,seating:3.5,service:3.5,total:20},
+  {rank:42,name:"Last Word",r:[null,null,null,null],country:"Singapore",city:"Singapore",visited:"Oct 2023",drinks:3.5,look:3,vibe:3,seating:3.5,service:3.5,total:20},
+  {rank:43,name:"Superbueno",r:[null,null,27,12],country:"US",city:"New York",visited:"Nov 2024",drinks:3.5,look:3,vibe:3.5,seating:3.5,service:3,total:20},
+  {rank:44,name:"La Clandestina",r:[null,null,null,null],country:"Mexico",city:"Mexico City",visited:"Dec 2024",drinks:4,look:2.5,vibe:3,seating:3,service:3,total:19.5},
+  {rank:45,name:"Bar Neiro",r:[null,null,null,null],country:"Germany",city:"Berlin",visited:"Feb 2024",drinks:3,look:3.5,vibe:3.5,seating:3.5,service:3,total:19.5},
+  {rank:46,name:"Tlecān",r:[null,null,20,23],country:"Mexico",city:"Mexico City",visited:"Dec 2024",drinks:4,look:3,vibe:3,seating:1,service:3,total:18}
+];
+// r = [2022,2023,2024,2025]
+
+function metricColor(v){const t=Math.max(0,Math.min(1,(v-1)/4));const h=t*138;return`background:hsl(${h} 55% 47%);color:#fff;`;}
+function totalStyle(v){const t=Math.max(0,Math.min(1,(v-18)/(29.5-18)));const h=t*138;return`background:hsl(${h} 48% 86%);color:hsl(${h} 55% 22%);`;}
+function visVal(s){const [m,y]=s.split(' ');return parseInt(y)*12+['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'].indexOf(m.toLowerCase());}
+
+const COLS=[
+  {k:'rank',l:'#',cls:'idx'},
+  {k:'name',l:'Bar',lft:1},
+  {k:'r25',l:"'25",grp:1},{k:'r24',l:"'24"},{k:'r23',l:"'23"},{k:'r22',l:"'22"},
+  {k:'country',l:'Country',lft:1,grp:1},{k:'city',l:'City',lft:1},{k:'visited',l:'Visited'},
+  {k:'drinks',l:'Drk',grp:1},{k:'look',l:'Look'},{k:'vibe',l:'Vibe'},{k:'seating',l:'Seat'},{k:'service',l:'Svc'},
+  {k:'total',l:'Total',grp:1}
+];
+const yrIdx={r22:0,r23:1,r24:2,r25:3};
+const state={q:'',country:'',sort:'total',dir:-1};
+
+function buildHead(){
+  document.getElementById('thead').innerHTML=COLS.map(c=>
+    `<th data-k="${c.k}" class="${c.lft?'lft':''} ${c.grp?'grp':''} ${c.k===state.sort?'sorted':''}">${c.l}<span class="arr">${c.k===state.sort?(state.dir<0?'▼':'▲'):''}</span></th>`).join('');
+}
+function buildCountries(){
+  const cs=[...new Set(DATA.map(d=>d.country))].sort();
+  document.getElementById('country').innerHTML='<option value="">All</option>'+cs.map(c=>`<option>${c}</option>`).join('');
+}
+function process(){
+  let rows=DATA.filter(d=>{
+    if(state.country&&d.country!==state.country)return false;
+    if(state.q){const q=state.q.toLowerCase();if(!(d.name.toLowerCase().includes(q)||d.city.toLowerCase().includes(q)||d.country.toLowerCase().includes(q)))return false;}
+    return true;
+  });
+  const s=state.sort,dir=state.dir;
+  rows.sort((a,b)=>{
+    if(['name','country','city'].includes(s)){const av=a[s].toLowerCase(),bv=b[s].toLowerCase();return av<bv?-dir:av>bv?dir:0;}
+    let av,bv;
+    if(s==='visited'){av=visVal(a.visited);bv=visVal(b.visited);}
+    else if(s in yrIdx){av=a.r[yrIdx[s]]??Infinity;bv=b.r[yrIdx[s]]??Infinity;}
+    else{av=a[s];bv=b[s];}
+    return (av-bv)*dir;
+  });
+  return rows;
+}
+function render(){
+  const rows=process();
+  document.getElementById('rc').textContent=`${rows.length} / ${DATA.length}`;
+  document.getElementById('tbody').innerHTML=rows.map(d=>{
+    const yr=[d.r[3],d.r[2],d.r[1],d.r[0]]; // 25,24,23,22
+    const w=yr.map((x,i)=>`<td class="w50 ${x==null?'empty':''} ${i===0?'grp':''}">${x==null?'·':x}</td>`).join('');
+    const sc=(k,first)=>`<td class="sc ${first?'grp':''}" style="${metricColor(d[k])}">${d[k].toFixed(1)}</td>`;
+    return `<tr>
+      <td class="idx">${d.rank}</td>
+      <td class="lft name"><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(d.name+' '+d.city+' '+d.country)}" target="_blank" rel="noopener">${d.name}<span class="ext">↗</span></a></td>
+      ${w}
+      <td class="lft loc grp">${d.country}</td><td class="lft loc">${d.city}</td><td class="vis">${d.visited}</td>
+      ${sc('drinks',1)}${sc('look')}${sc('vibe')}${sc('seating')}${sc('service')}
+      <td class="tot grp" style="${totalStyle(d.total)}">${d.total}</td>
+    </tr>`;
+  }).join('');
+  buildHead();
+}
+document.getElementById('search').addEventListener('input',e=>{state.q=e.target.value;render();});
+document.getElementById('country').addEventListener('change',e=>{state.country=e.target.value;render();});
+document.getElementById('thead').addEventListener('click',e=>{
+  const th=e.target.closest('th');if(!th)return;const k=th.dataset.k;
+  if(state.sort===k)state.dir*=-1;
+  else{state.sort=k;state.dir=(['name','country','city','rank'].includes(k)||k.startsWith('r2'))?1:-1;}
+  render();
+});
+buildCountries();render();
+</script>
+</body>
+</html>
